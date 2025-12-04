@@ -1,13 +1,13 @@
 # SpaceShooterPackE
 
-Retro 2D space shooter built with Java (AWT/Swing). Pilot a spaceship, survive enemy waves, collect power‑ups, and defeat the final boss.
+Retro 2D space shooter built with Java (AWT/Swing). Pilot a spaceship, survive wave-based enemies, collect power‑ups, and defeat the final boss.
 
 ## Quick Summary
 - Language: Java (AWT / Swing)
-- Entry point: `Main` (src/)
+- Entry point: `game.Main`
 - Source: `src/` (game/, utils/)
 - Resources: `resources/` (images, sounds)
-- Run (Windows): `run.bat` (compiles and runs)
+- Build output: `bin/`
 
 ## Controls
 - Move: Arrow keys or WASD  
@@ -16,51 +16,43 @@ Retro 2D space shooter built with Java (AWT/Swing). Pilot a spaceship, survive e
 - Pause: P  
 - Restart (on game over): R
 
-## Features
-- Wave-based enemy system with 6 formations and multiple variants (STANDARD, FAST, HEAVY, AGGRESSIVE, STEALTH)  
-- Final Boss with multiple attack patterns (spiral, burst, sweep, meteors)  
-- 3 power-ups:
-  - Laser (increased bullet power)
-  - Shield (blocks one hit)
-  - Orb (multi-shot pattern)
-- BulletPool object pool to reduce GC and maintain FPS  
-- Explosion effects, HUD, highscore persistence (`highscore.txt`)
+## Run / Build (updated)
 
-## Architecture (modules)
-- GamePanel: main loop, render, state management, collision handling  
-- Player: movement, firing, power-up handling, draw logic  
-- EnemyManager: wave/formation spawner, controls enemy firing limits  
-- Enemy / Boss: base & specialized behaviors (movement, shooting, health)  
-- Bullet / BulletPool: projectile behavior + pooling (performance)  
-- PowerUp (1..3): visual and effect subclasses  
-- utils: ResourceLoader, SoundManager, ScoreManager, SaveManager
-
-## Run / Build
-Windows (project root):
-```
-./run.bat           # compile & run
-./build.bat         # build jar (if provided)
-```
-Manual:
-```
-javac -d out $(find src -name '*.java')
-java -cp out Main
+Compile:
+```bash
+javac -d bin -cp . src/game/*.java src/utils/*.java
 ```
 
-## Troubleshooting (common)
-- No player bullets:
-  - Ensure `BulletPool` is instantiated before `Player` in `GamePanel`.
-  - Verify game calls `bulletPool.updateAll()` each frame and draws `bulletPool.activeBullets()`.
-  - Confirm key handlers set player firing state (hold Z/SPACE or use auto-fire X).
-  - Check `Bullet.activate()` sets `active = true` and `BulletPool.obtainBullet()` returns inactive bullets.
-- Compilation errors: run `./run.bat` and inspect the compiler output; fix missing method signatures or uninitialized final fields.
-- Missing assets: place images/sounds in `resources/` and ensure `ResourceLoader` expects their path.
+Run:
+```bash
+java -cp "bin;resources" game.Main
+```
 
-## Extending the project (ideas)
-- Add difficulty scaling and more boss phases  
-- Add sprite animations, particle system, and parallax background  
-- Implement leaderboards and settings screen  
-- Add co‑op mode or local 2‑player
+(Windows command examples — use the same commands in PowerShell / CMD from project root.)
 
-## Credits & License
-Open source (modify and reuse). Add attribution for any third‑party assets used.
+## Project structure
+```
+src/
+  game/        (game classes: Main, GamePanel, Player, Enemy, Boss, Bullet, BulletPool, PowerUp*, Explosion, EnemyManager)
+  utils/       (ResourceLoader, SoundManager, ScoreManager, SaveManager)
+resources/     (images, sounds)
+bin/           (compiled classes after javac)
+README.md
+run.bat
+highscore.txt
+```
+
+## Troubleshooting (bullets / input)
+- Ensure `BulletPool` is constructed before `Player` in `GamePanel`.
+- Verify GamePanel updates/draws bullets each frame: call `bulletPool.updateAll()` and draw `bulletPool.activeBullets()`.
+- Confirm key handlers set firing state (hold Z/SPACE); consider forwarding a `firing` boolean from GamePanel to Player each update.
+- Check `Bullet.activate()` sets `active = true` and `BulletPool.obtainBullet()` returns an inactive bullet.
+
+## Features & Notes
+- Wave-based enemy manager with enemy variants and a final Boss with multiple attack patterns.  
+- Object pool for bullets to reduce GC and maintain performance.  
+- Three power-ups: Laser, Shield, Orb (multi-shot).  
+- Score persistence via `highscore.txt`.
+
+## License
+Open source — add attribution for any third-party assets used.
